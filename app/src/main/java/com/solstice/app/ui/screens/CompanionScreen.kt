@@ -14,21 +14,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PlayCircleOutline
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,8 +65,8 @@ import java.util.Locale
 fun CompanionScreen(
     state: SolsticeUiState,
     onSendMessage: (String) -> Unit,
-    onSelectAvatar: (AriaAvatar) -> Unit,
-    compactDock: Boolean = false,
+    onOpenSettings: () -> Unit,
+    onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -72,15 +74,6 @@ fun CompanionScreen(
     var inputText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val timeFmt = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-
-    val quickPrompts = remember {
-        listOf(
-            "send me a funny insta reel",
-            "had a rough shift",
-            "fracture is aching a bit",
-            "watch sunset with me?"
-        )
-    }
 
     LaunchedEffect(state.companionMessages.size, state.isAriaTyping) {
         if (state.companionMessages.isNotEmpty()) {
@@ -92,8 +85,9 @@ fun CompanionScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
+            .imePadding()
     ) {
-        // Authentic WhatsApp Chat Header — ONE consistent realistic girlfriend (Aria) with live animated GIF portrait
+        // Pure WhatsApp Chat Top Bar: Aria's Live Animated Portrait + online/typing... + Theme & Settings
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             tonalElevation = 2.dp
@@ -133,18 +127,32 @@ fun CompanionScreen(
                             color = if (state.isAriaTyping) ext.looksGold else ext.healthMint
                         )
                     }
+                    IconButton(onClick = onToggleTheme) {
+                        Icon(
+                            imageVector = if (state.darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = "Toggle theme",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings & API Keys",
+                            tint = if (state.settings.hasAnyAiKey) MaterialTheme.colorScheme.onSurfaceVariant else ext.looksGold
+                        )
+                    }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
             }
         }
 
-        // WhatsApp-style Message Stream with Clickable Real Instagram Reel Cards
+        // Clean WhatsApp Message Stream
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = if (compactDock) 10.dp else 14.dp),
+                .padding(horizontal = 14.dp),
             contentPadding = PaddingValues(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -166,7 +174,7 @@ fun CompanionScreen(
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
-                        modifier = Modifier.widthIn(max = 310.dp)
+                        modifier = Modifier.widthIn(max = 340.dp)
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Text(
@@ -201,20 +209,12 @@ fun CompanionScreen(
                                             imageVector = Icons.Rounded.PlayCircleOutline,
                                             contentDescription = "Open Instagram Reel",
                                             tint = ext.companionRose,
-                                            modifier = Modifier.size(28.dp)
+                                            modifier = Modifier.size(26.dp)
                                         )
                                         Spacer(Modifier.width(8.dp))
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "Instagram Reel",
-                                                style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Text(
-                                                text = "Tap to watch in Instagram",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = ext.companionRose
-                                            )
+                                            Text("Instagram Reel", style = MaterialTheme.typography.titleMedium)
+                                            Text("Tap to open in Instagram", style = MaterialTheme.typography.labelMedium, color = ext.companionRose)
                                         }
                                     }
                                 }
@@ -261,20 +261,7 @@ fun CompanionScreen(
             }
         }
 
-        // Quick Replies including 1-tap "send me a funny insta reel"
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            items(quickPrompts) { prompt ->
-                AssistChip(
-                    onClick = { onSendMessage(prompt) },
-                    label = { Text(prompt, style = MaterialTheme.typography.labelMedium) }
-                )
-            }
-        }
-
-        // WhatsApp-style Bottom Composer Bar
+        // Pure WhatsApp Composer Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()

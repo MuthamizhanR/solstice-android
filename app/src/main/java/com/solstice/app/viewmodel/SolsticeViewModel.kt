@@ -248,10 +248,9 @@ class SolsticeViewModel(application: Application) : AndroidViewModel(application
                 CompanionMessageEntity(
                     timestampMs = now,
                     isUser = false,
-                    text = "Hey, I'm Aria. My Council of Five (Kai, Vex, Nora, and Sora) is awake with me in the background, and our Digital Mind Vault is ready to remember your journey for years. Let's take this one calm breath at a time.",
-                    modelUsed = "Aria Orchestrator",
-                    emotionTag = "warm",
-                    councilNotes = "Kai: Ready to vibe with your BitChord tracks.\nVex: Fracture rehab safety guardrails armed.\nNora: Hydration & bone nutrition ready.\nSora: Daily micro-plan standing by."
+                    text = "Hey, I'm right here with you. How are you feeling today? Tell me everything that's on your mind.",
+                    modelUsed = "aria",
+                    emotionTag = "warm"
                 )
             )
         }
