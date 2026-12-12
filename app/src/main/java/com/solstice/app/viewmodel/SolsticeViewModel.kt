@@ -711,9 +711,25 @@ class SolsticeViewModel(application: Application) : AndroidViewModel(application
                 )
             }
 
-            // 2. Show WhatsApp "typing..." immediately & call fast Gemini Flash / NIM directly (zero blocking on Council!)
+            // 2. Show WhatsApp "typing..." immediately & check if live web search / Instagram Reel is needed
             _isAriaTyping.value = true
-            val liveContext = buildLiveContextSummary(state)
+            val lower = trimmed.lowercase()
+            val wantsReel = listOf("reel", "insta", "instagram").any { lower.contains(it) }
+            val wantsWeb = listOf("search", "look up", "latest", "news", "weather", "who won", "price of").any { lower.contains(it) }
+
+            val liveContext = buildLiveContextSummary(state) + buildString {
+                if (wantsReel) {
+                    val reel = com.solstice.app.domain.WebSearchAndReelsEngine.findRealInstagramReel(trimmed)
+                    if (reel != null) {
+                        append("; RealInstagramReelFound: title=\"${reel.title}\" url=${reel.reelUrl} (include this exact URL casually in your reply!)")
+                    }
+                } else if (wantsWeb) {
+                    val hits = com.solstice.app.domain.WebSearchAndReelsEngine.searchWeb(trimmed, maxResults = 2)
+                    if (hits.isNotEmpty()) {
+                        append("; LiveWebInfo: " + hits.joinToString(" | ") { "${it.title}: ${it.snippet.take(120)}" })
+                    }
+                }
+            }
             // Fast local-only memory recall (<5ms, zero network round-trip!)
             val recalled = withContext(Dispatchers.IO) {
                 val nodes = MemoryVaultEngine.recallRelevant(
